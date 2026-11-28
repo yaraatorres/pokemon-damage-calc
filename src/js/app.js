@@ -307,7 +307,7 @@ function init() {
     }
   });
 
-  const nameInputs = document.querySelectorAll('.pokemon-name');
+  const nameInputs = document.querySelectorAll('.pokemon-name, .player-label');
   nameInputs.forEach((input) => {
     const resizeInput = () => {
       const length = Math.max(6, input.value.length + 1);
@@ -315,6 +315,15 @@ function init() {
     };
     resizeInput();
     input.addEventListener('input', resizeInput);
+    input.addEventListener('blur', () => {
+      if (!input.value.trim() && input.dataset.default) {
+        input.value = input.dataset.default;
+      }
+      resizeInput();
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') input.blur();
+    });
   });
 
   if (rotateBtn && arena) {
