@@ -554,18 +554,36 @@ html, body {
 
   .arena-center {
     order: 2;
-    flex-direction: row;
-    gap: 1rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    width: 100%;
     height: auto;
-    padding: 0.25rem;
+    padding: 0.2rem 0;
   }
 
   .logo-wrapper {
     margin-top: 0;
+    transform: none;
+  }
+
+  .logo-pokemon {
+    font-size: clamp(1rem, 4.8vw, 1.45rem);
+  }
+
+  .game-title {
+    font-size: clamp(0.75rem, 3.6vw, 1.05rem);
+    letter-spacing: 1.5px;
+    margin-top: 0.15rem;
+  }
+
+  .vs-badge {
+    margin: 0;
   }
 
   .vs-x-img {
-    width: 72px;
+    width: 56px;
   }
 
   .player-1 {
