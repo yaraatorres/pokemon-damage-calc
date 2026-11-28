@@ -118,7 +118,7 @@ export function renderHpBar(container, playerState, playerId) {
   `;
 
   container.innerHTML = `
-    <div class="hp-crescent-wrapper hp-state-${theme.status}" data-hp-widget="${playerId}" title="Segure 1s ou dê duplo clique no HP para editar">
+    <div class="hp-crescent-wrapper hp-state-${theme.status}" data-hp-widget="${playerId}" title="Toque no HP para editar">
       ${isEditing ? `<button type="button" class="btn-confirm-hp" data-confirm-hp="${playerId}">✓ Concluir</button>` : ''}
 
       <svg class="hp-crescent-svg" viewBox="0 0 320 76" aria-label="Barra de HP ${playerState.hp} de ${playerState.maxHp}">
@@ -188,10 +188,30 @@ function bindHpWidgetEvents(container, playerId, isEditing) {
     const curInput = container.querySelector(`[data-input-cur="${playerId}"]`);
     const maxInput = container.querySelector(`[data-input-max="${playerId}"]`);
 
+    const current = store.getPlayer(playerId);
+
+    const readInt = (inp) => {
+      const n = parseInt(inp?.value, 10);
+      return Number.isNaN(n) ? null : n;
+    };
+
+    // HP atual nunca passa do máximo e nunca fica negativo (0 é permitido)
+    const clampCurrentToMax = () => {
+      const max = readInt(maxInput);
+      const cur = readInt(curInput);
+      if (cur === null) return;
+      if (cur < 0) curInput.value = 0;
+      else if (max !== null && max >= 1 && cur > max) curInput.value = max;
+    };
+
+    curInput?.addEventListener('input', clampCurrentToMax);
+    // No máximo só ajusta ao terminar de digitar, para não atrapalhar (ex.: digitar "25")
+    maxInput?.addEventListener('change', clampCurrentToMax);
+
     const commitChanges = () => {
-      const nextMax = Math.max(1, parseInt(maxInput?.value, 10) || 30);
-      const rawCur = parseInt(curInput?.value, 10);
-      const nextCur = Number.isNaN(rawCur) ? nextMax : Math.min(nextMax, Math.max(0, rawCur));
+      const nextMax = Math.max(1, readInt(maxInput) ?? current.maxHp);
+      const rawCur = readInt(curInput);
+      const nextCur = Math.min(nextMax, Math.max(0, rawCur ?? current.hp));
 
       editingPlayers.delete(playerId);
       store.setHpLimits(playerId, nextCur, nextMax);
@@ -241,4 +261,7 @@ function bindHpWidgetEvents(container, playerId, isEditing) {
   widget?.addEventListener('pointerleave', cancelPress);
   widget?.addEventListener('pointercancel', cancelPress);
   widget?.addEventListener('dblclick', openEditMode);
+  // Toque simples também abre a edição (long-press é pouco confiável no celular)
+  widget?.addEventListener('click', openEditMode);
+  widget?.addEventListener('contextmenu', (e) => e.preventDefault());
 }
