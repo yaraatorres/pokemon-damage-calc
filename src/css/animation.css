@@ -1,0 +1,9 @@
+/* Arquivo reservado para animações do Tanque de Bolhas e transições (Card 3) */
+@keyframes liquidWave {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
